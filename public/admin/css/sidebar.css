@@ -1,0 +1,221 @@
+/* Sidebar Styles */
+.admin-sidebar {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    width: 250px;
+    height: calc(100vh - 70px);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.admin-sidebar.collapsed {
+    width: 60px;
+}
+
+.sidebar-toggle {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 30px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 1001;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+.toggle-icon {
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+.admin-sidebar.collapsed .toggle-icon {
+    transform: rotate(90deg);
+}
+
+.sidebar-nav {
+    padding: 60px 0 20px 0;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.nav-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.nav-menu li {
+    margin: 0;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    white-space: nowrap;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-left-color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-link.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border-left-color: #fff;
+    font-weight: 600;
+}
+
+.nav-icon {
+    font-size: 18px;
+    margin-right: 12px;
+    min-width: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.nav-text {
+    transition: all 0.3s ease;
+    opacity: 1;
+}
+
+/* Collapsed state */
+.admin-sidebar.collapsed .nav-text {
+    opacity: 0;
+    transform: translateX(-10px);
+}
+
+.admin-sidebar.collapsed .nav-link {
+    padding: 15px 20px;
+    justify-content: center;
+}
+
+.admin-sidebar.collapsed .nav-icon {
+    margin-right: 0;
+    font-size: 20px;
+}
+
+/* Tooltip for collapsed state */
+.admin-sidebar.collapsed .nav-link {
+    position: relative;
+}
+
+.admin-sidebar.collapsed .nav-link:hover::after {
+    content: attr(title);
+    position: absolute;
+    left: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+    z-index: 1002;
+    opacity: 0;
+    animation: tooltipFadeIn 0.3s ease forwards;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+}
+
+/* Main content adjustment */
+.admin-main {
+    margin-left: 250px;
+    transition: margin-left 0.3s ease;
+}
+
+.admin-main.sidebar-collapsed {
+    margin-left: 60px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 250px;
+    }
+    
+    .admin-sidebar.collapsed {
+        transform: translateX(0);
+        width: 60px;
+    }
+    
+    .admin-main {
+        margin-left: 0;
+    }
+    
+    .admin-main.sidebar-collapsed {
+        margin-left: 60px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-sidebar.collapsed {
+        width: 50px;
+    }
+    
+    .admin-main.sidebar-collapsed {
+        margin-left: 50px;
+    }
+    
+    .sidebar-toggle {
+        width: 25px;
+        height: 25px;
+        top: 10px;
+        right: 10px;
+    }
+    
+    .toggle-icon {
+        font-size: 14px;
+    }
+}
+
+/* Scrollbar styling for sidebar */
+.sidebar-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}

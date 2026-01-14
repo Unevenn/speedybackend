@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Admin Panel</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/users.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Header Component -->
+        <div id="header-component"></div>
+
+        <!-- Sidebar will be loaded dynamically -->
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="container">
+                <div class="page-header">
+                    <h2>User Management</h2>
+                    <p>Manage and monitor all registered users</p>
+                </div>
+
+                <!-- User Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-header">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-trend positive">+12%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalUsersCount">-</h3>
+                            <p>Total Users</p>
+                            <span class="stat-subtitle">All registered users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-header">
+                            <div class="stat-icon">👨</div>
+                            <div class="stat-trend positive">+8%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="maleUsersCount">-</h3>
+                            <p>Male Users</p>
+                            <span class="stat-subtitle">Male registered users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <div class="stat-icon">👩</div>
+                            <div class="stat-trend positive">+15%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="femaleUsersCount">-</h3>
+                            <p>Female Users</p>
+                            <span class="stat-subtitle">Female registered users</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Table Section -->
+                <div class="dashboard-section full-width">
+                    <div class="section-header">
+                        <div>
+                            <h3>All Users</h3>
+                            <p class="section-subtitle">Manage user accounts and permissions</p>
+                        </div>
+                        <div class="section-actions">
+                            <button id="refreshBtn" class="btn btn-outline">🔄 Refresh</button>
+                        </div>
+                    </div>
+
+                    <!-- Filters and Search -->
+                    <div class="filters-container">
+                        <div class="filter-group">
+                            <input type="text" id="searchInput" class="form-input" placeholder="Search by name or email...">
+                        </div>
+                        <div class="filter-group">
+                            <select id="statusFilter" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="limitSelect" class="form-select">
+                                <option value="10">10 per page</option>
+                                <option value="25">25 per page</option>
+                                <option value="50">50 per page</option>
+                                <option value="100">100 per page</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Users Table -->
+                    <div class="table-container">
+                        <table class="data-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Status</th>
+                                    <th>Verified</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="8" class="loading-cell">
+                                        <div class="loading-spinner"></div>
+                                        Loading users...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            <span id="paginationInfo">Showing 0 of 0 users</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="prevBtn" class="btn btn-outline btn-sm" disabled>← Previous</button>
+                            <div id="pageNumbers" class="page-numbers"></div>
+                            <button id="nextBtn" class="btn btn-outline btn-sm" disabled>Next →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div id="userModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>User Details</h3>
+                <button class="modal-close" data-action="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="userModalBody">
+                <!-- User details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-action="close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/header-loader.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/user.js"></script>
+    <script>
+        class UsersManager {
+            constructor() {
+                this.api = new AdminAPI();
+                this.auth = new AdminAuth();
+                this.currentPage = 1;
+                this.currentLimit = 10;
+                this.currentSearch = '';
+                this.currentStatus = '';
+                this.totalUsers = 0;
+                this.init();
+            }
+
+            async init() {
+                // Check authentication
+                const isAuthenticated = await this.auth.checkAuth();
+                if (!isAuthenticated) {
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+
+                // Bind events
+                this.auth.bindLogoutButtons();
+                this.bindEvents();
+                
+                // Load initial data
+                await this.loadUsers();
+                await this.loadUserStats();
+            }
+
+            bindEvents() {
+                // Search input
+                const searchInput = document.getElementById('searchInput');
+                let searchTimeout;
+                searchInput.addEventListener('input', (e) => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        this.currentSearch = e.target.value;
+                        this.currentPage = 1;
+                        this.loadUsers();
+                    }, 500);
+                });
+
+                // Status filter
+                document.getElementById('statusFilter').addEventListener('change', (e) => {
+                    this.currentStatus = e.target.value;
+                    this.currentPage = 1;
+                    this.loadUsers();
+                });
+
+                // Limit select
+                document.getElementById('limitSelect').addEventListener('change', (e) => {
+                    this.currentLimit = parseInt(e.target.value);
+                    this.currentPage = 1;
+                    this.loadUsers();
+                });
+
+                // Refresh button
+                document.getElementById('refreshBtn').addEventListener('click', () => {
+                    this.loadUsers();
+                    this.loadUserStats();
+                });
+
+                // Pagination
+                document.getElementById('prevBtn').addEventListener('click', () => {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                        this.loadUsers();
+                    }
+                });
+
+                document.getElementById('nextBtn').addEventListener('click', () => {
+                    const totalPages = Math.ceil(this.totalUsers / this.currentLimit);
+                    if (this.currentPage < totalPages) {
+                        this.currentPage++;
+                        this.loadUsers();
+                    }
+                });
+            }
+
+            async loadUsers() {
+                try {
+                    this.showLoading(true);
+                    
+                    const params = {
+                        page: this.currentPage,
+                        limit: this.currentLimit
+                    };
+
+                    if (this.currentSearch) params.search = this.currentSearch;
+                    if (this.currentStatus) params.status = this.currentStatus;
+
+                    const response = await this.api.getUsers(params);
+                    
+                    if (response.status === 'success') {
+                        this.totalUsers = response.total;
+                        this.renderUsers(response.users);
+                        this.renderPagination(response.page, response.pages, response.total);
+                    }
+                } catch (error) {
+                    console.error('Failed to load users:', error);
+                    this.showMessage('Failed to load users', 'error');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async loadUserStats() {
+                try {
+                    const response = await this.api.getUserStats();
+                    const stats = response.data;
+                    
+                    document.getElementById('totalUsersCount').textContent = stats.totalUsers || '0';
+                    document.getElementById('maleUsersCount').textContent = stats.maleUsers || '0';
+                    document.getElementById('femaleUsersCount').textContent = stats.femaleUsers || '0';
+                } catch (error) {
+                    console.error('Failed to load user stats:', error);
+                }
+            }
+
+            renderUsers(users) {
+                const tbody = document.getElementById('usersTableBody');
+                const baseURL = this.api.getServerBaseURL();
+                console.log('Base URL:', baseURL);
+                
+                if (!users || users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="no-data">No users found</td></tr>';
+                    return;
+                }
+
+                const html = users.map(user => `
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <div class="user-avatar">
+                                    ${user.profileImages && user.profileImages.length > 0 ? 
+                                        `<img src="${baseURL}${user.profileImages[0]}" alt="${user.name}" class="avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="avatar-placeholder" style="display:none;">${user.name ? user.name.charAt(0).toUpperCase() : 'U'}</div>` : 
+                                        user.profilePicture ? 
+                                        `<img src="${baseURL}${user.profilePicture}" alt="${user.name}" class="avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="avatar-placeholder" style="display:none;">${user.name ? user.name.charAt(0).toUpperCase() : 'U'}</div>` : 
+                                        `<div class="avatar-placeholder">${user.name ? user.name.charAt(0).toUpperCase() : 'U'}</div>`
+                                    }
+                                </div>
+                                <div class="user-details">
+                                    <div class="user-name">${user.name || 'N/A'}</div>
+                                    <div class="user-id">#${user._id.slice(-6)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td>${user.age || 'N/A'}</td>
+                        <td>
+                            <span class="gender-badge ${user.gender ? user.gender.toLowerCase() : 'unknown'}">
+                                ${user.gender || 'N/A'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${user.isActive ? 'active' : 'inactive'}">
+                                ${user.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="verification-badge ${user.isVerified ? 'verified' : 'unverified'}">
+                                ${user.isVerified ? '✓ Verified' : '✗ Unverified'}
+                            </span>
+                        </td>
+                        <td>${this.formatDate(user.createdAt)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-outline" data-action="view-user" data-user-id="${user._id}" title="View Details">
+                                    👁️
+                                </button>
+                                <button class="btn btn-sm ${user.isActive ? 'btn-warning' : 'btn-success'}" 
+                                        data-action="toggle-status" data-user-id="${user._id}" data-is-active="${user.isActive}" 
+                                        title="${user.isActive ? 'Deactivate' : 'Activate'}">
+                                    ${user.isActive ? '🔒' : '🔓'}
+                                </button>
+                                ${!user.isVerified ? 
+                                    `<button class="btn btn-sm btn-info" data-action="verify-user" data-user-id="${user._id}" title="Verify User">✓</button>` : 
+                                    ''
+                                }
+                                <button class="btn btn-sm btn-danger" data-action="delete-user" data-user-id="${user._id}" title="Delete User">
+                                    🗑️
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+                tbody.innerHTML = html;
+            }
+
+            renderPagination(currentPage, totalPages, totalUsers) {
+                const start = (currentPage - 1) * this.currentLimit + 1;
+                const end = Math.min(currentPage * this.currentLimit, totalUsers);
+                
+                document.getElementById('paginationInfo').textContent = 
+                    `Showing ${start}-${end} of ${totalUsers} users`;
+
+                // Update pagination buttons
+                document.getElementById('prevBtn').disabled = currentPage <= 1;
+                document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+                // Render page numbers
+                const pageNumbers = document.getElementById('pageNumbers');
+                let pagesHtml = '';
+                
+                const startPage = Math.max(1, currentPage - 2);
+                const endPage = Math.min(totalPages, currentPage + 2);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesHtml += `
+                        <button class="page-btn ${i === currentPage ? 'active' : ''}" 
+                                data-action="go-to-page" data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+
+                pageNumbers.innerHTML = pagesHtml;
+            }
+
+            goToPage(page) {
+                this.currentPage = page;
+                this.loadUsers();
+            }
+
+            // User actions are now handled by UserManager class in user.js
+
+            // User modal and actions are now handled by UserManager class in user.js
+
+            formatDate(dateString) {
+                if (!dateString) return 'N/A';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            showLoading(show) {
+                const spinner = document.getElementById('loadingSpinner');
+                if (spinner) {
+                    spinner.style.display = show ? 'flex' : 'none';
+                }
+            }
+
+            showMessage(message, type = 'info') {
+                // Create and show message
+                const messageEl = document.createElement('div');
+                messageEl.className = `alert alert-${type}`;
+                messageEl.textContent = message;
+                document.body.appendChild(messageEl);
+
+                setTimeout(() => {
+                    messageEl.remove();
+                }, 5000);
+            }
+        }
+
+        // Initialize users manager
+        document.addEventListener('DOMContentLoaded', () => {
+            window.usersManager = new UsersManager();
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('userModal');
+            if (e.target === modal && window.userManager) {
+                window.userManager.closeUserModal();
+            }
+        });
+    </script>
+</body>
+</html>

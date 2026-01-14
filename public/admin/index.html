@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Speedy</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Simple redirect logic with timeout to ensure scripts load
+        setTimeout(async () => {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            if (loadingSpinner) {
+                loadingSpinner.style.display = 'flex';
+            }
+            
+            try {
+                // Check if classes are available
+                if (typeof AdminAuth === 'undefined' || typeof adminAPI === 'undefined') {
+                    console.log('Scripts not loaded, redirecting to login');
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+                
+                // Check authentication
+                const isAuthenticated = adminAPI.isAuthenticated();
+                
+                if (isAuthenticated) {
+                    try {
+                        await adminAPI.validateToken();
+                        console.log('User authenticated, redirecting to dashboard');
+                        window.location.href = '/admin/dashboard.html';
+                    } catch (error) {
+                        console.log('Token invalid, redirecting to login');
+                        adminAPI.clearToken();
+                        window.location.href = '/admin/login.html';
+                    }
+                } else {
+                    console.log('User not authenticated, redirecting to login');
+                    window.location.href = '/admin/login.html';
+                }
+            } catch (error) {
+                console.error('Redirect error:', error);
+                window.location.href = '/admin/login.html';
+            }
+        }, 100);
+    </script>
+</body>
+</html>

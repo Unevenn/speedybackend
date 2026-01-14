@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot Düzenleme - Admin Panel</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/bot-edit.css">
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="description" content="Profesyonel bot düzenleme arayüzü">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Header Component -->
+        <div id="header-component"></div>
+
+        <!-- Sidebar Component -->
+        <div id="sidebar-component"></div>
+
+        <!-- Main Content -->
+        <main class="admin-main" role="main">
+            <div class="container">
+                <!-- Breadcrumb Navigation -->
+                <nav class="breadcrumb" aria-label="Sayfa konumu">
+                    <ol class="breadcrumb-list">
+                        <li><a href="dashboard.html">Dashboard</a></li>
+                        <li><a href="bots.html">Bot Yönetimi</a></li>
+                        <li aria-current="page">Bot Düzenleme</li>
+                    </ol>
+                </nav>
+
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <h2 id="pageTitle">Bot Düzenleme</h2>
+                        <p class="page-description">Bot ayarlarını ve özelliklerini yönetin</p>
+                    </div>
+                    <div class="page-actions">
+                        <button id="saveBtn" class="btn btn-primary" disabled>
+                            <span class="btn-icon">💾</span>
+                            Değişiklikleri Kaydet
+                        </button>
+                        <button id="cancelBtn" class="btn btn-outline">
+                            <span class="btn-icon">❌</span>
+                            İptal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-container" aria-live="polite">
+                    <div class="loading-spinner"></div>
+                    <p>Bot bilgileri yükleniyor...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="error-container" style="display: none;" role="alert">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Hata Oluştu</h3>
+                    <p id="errorMessage">Bot bilgileri yüklenirken bir hata oluştu.</p>
+                    <button id="retryBtn" class="btn btn-primary">Tekrar Dene</button>
+                </div>
+
+                <!-- Bot Edit Form -->
+                <form id="botEditForm" class="bot-edit-form" style="display: none;" novalidate>
+                    <!-- Profile Section -->
+                    <section class="edit-section" aria-labelledby="profile-heading">
+                        <div class="section-header">
+                            <h3 id="profile-heading">👤 Profil Bilgileri</h3>
+                            <p class="section-description">Temel bot profil bilgilerini düzenleyin</p>
+                        </div>
+                        
+                        <div class="section-content">
+                            <!-- Profile Image Upload -->
+                            <div class="profile-image-section">
+                                <div class="current-images">
+                                    <h4>Mevcut Profil Fotoğrafları</h4>
+                                    <div id="currentImages" class="image-gallery">
+                                        <!-- Images will be loaded dynamically -->
+                                    </div>
+                                </div>
+                                
+                                <div class="image-upload">
+                                    <div id="dropZone" class="drop-zone">
+                                        <div class="drop-zone-content">
+                                            <span class="upload-icon">📷</span>
+                                            <span class="upload-text">Fotoğrafları buraya sürükleyin</span>
+                                            <span class="upload-text-or">veya</span>
+                                            <label for="profileImages" class="upload-button">
+                                                Dosya Seç
+                                            </label>
+                                            <span class="upload-hint">Maksimum 5 fotoğraf yükleyebilirsiniz</span>
+                                            <div class="supported-formats">
+                                                <span class="format-label">Desteklenen formatlar:</span>
+                                                <span class="format-list">JPG, PNG, WebP (Max: 5MB)</span>
+                                            </div>
+                                        </div>
+                                        <div class="drop-zone-overlay">
+                                            <span class="drop-icon">📁</span>
+                                            <span class="drop-text">Dosyaları bırakın</span>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="profileImages" name="profileImages" multiple accept="image/jpeg,image/jpg,image/png,image/webp" class="file-input" aria-describedby="image-help">
+                                    <div id="image-help" class="form-help">Sürükle-bırak veya dosya seçerek fotoğraf yükleyin</div>
+                                </div>
+                            </div>
+
+                            <!-- Basic Info Grid -->
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="name" class="form-label required">İsim</label>
+                                    <input type="text" id="name" name="name" class="form-input" required maxlength="50" aria-describedby="name-help">
+                                    <div id="name-help" class="form-help">Minimum 2, maksimum 50 karakter</div>
+                                    <div class="form-error" id="name-error"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="email" class="form-label required">E-posta</label>
+                                    <input type="email" id="email" name="email" class="form-input" required aria-describedby="email-help">
+                                    <div id="email-help" class="form-help">Geçerli bir e-posta adresi girin</div>
+                                    <div class="form-error" id="email-error"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="age" class="form-label required">Yaş</label>
+                                    <input type="number" id="age" name="age" class="form-input" required min="18" max="100" aria-describedby="age-help">
+                                    <div id="age-help" class="form-help">18-100 yaş arası</div>
+                                    <div class="form-error" id="age-error"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="gender" class="form-label required">Cinsiyet</label>
+                                    <select id="gender" name="gender" class="form-select" required aria-describedby="gender-help">
+                                        <option value="">Seçiniz</option>
+                                        <option value="male">Erkek</option>
+                                        <option value="female">Kadın</option>
+                                        <option value="non-binary">Non-binary</option>
+                                        <option value="other">Diğer</option>
+                                    </select>
+                                    <div id="gender-help" class="form-help">Bot cinsiyetini seçin</div>
+                                    <div class="form-error" id="gender-error"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="height" class="form-label">Boy (cm)</label>
+                                    <input type="number" id="height" name="height" class="form-input" min="100" max="250" aria-describedby="height-help">
+                                    <div id="height-help" class="form-help">100-250 cm arası (opsiyonel)</div>
+                                    <div class="form-error" id="height-error"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="zodiacSign" class="form-label">Burç</label>
+                                    <select id="zodiacSign" name="zodiacSign" class="form-select" aria-describedby="zodiac-help">
+                                        <option value="">Seçiniz</option>
+                                        <option value="Koç">Koç</option>
+                                        <option value="Boğa">Boğa</option>
+                                        <option value="İkizler">İkizler</option>
+                                        <option value="Yengeç">Yengeç</option>
+                                        <option value="Aslan">Aslan</option>
+                                        <option value="Başak">Başak</option>
+                                        <option value="Terazi">Terazi</option>
+                                        <option value="Akrep">Akrep</option>
+                                        <option value="Yay">Yay</option>
+                                        <option value="Oğlak">Oğlak</option>
+                                        <option value="Kova">Kova</option>
+                                        <option value="Balık">Balık</option>
+                                    </select>
+                                    <div id="zodiac-help" class="form-help">Burç seçimi opsiyonel</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="city" class="form-label required">Şehir</label>
+                                    <input type="text" id="city" name="city" class="form-input" required aria-describedby="city-help">
+                                    <div id="city-help" class="form-help">Bot'un bulunduğu şehir</div>
+                                    <div class="form-error" id="city-error"></div>
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label for="interests" class="form-label">İlgi Alanları</label>
+                                    <textarea id="interests" name="interests" class="form-textarea" rows="3" placeholder="Müzik, spor, sinema... (virgülle ayırın)" aria-describedby="interests-help"></textarea>
+                                    <div id="interests-help" class="form-help">İlgi alanlarını virgülle ayırarak yazın</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Bot Settings Section -->
+                    <section class="edit-section" aria-labelledby="settings-heading">
+                        <div class="section-header">
+                            <h3 id="settings-heading">⚙️ Bot Ayarları</h3>
+                            <p class="section-description">Bot davranış ve durum ayarlarını yönetin</p>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="settings-grid">
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <label for="isActive" class="setting-label">Aktif Durum</label>
+                                        <p class="setting-description">Bot'un aktif olup olmadığını belirler</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="isActive" name="isActive">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <label for="isVerified" class="setting-label">Doğrulanmış</label>
+                                        <p class="setting-description">Bot'un doğrulanmış olarak işaretlenmesi</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="isVerified" name="isVerified">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <label for="isPremium" class="setting-label">Premium Üyelik</label>
+                                        <p class="setting-description">Bot'un premium özelliklerine erişimi</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="isPremium" name="isPremium">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Advanced Settings Section -->
+                    <section class="edit-section" aria-labelledby="advanced-heading">
+                        <div class="section-header">
+                            <h3 id="advanced-heading">🔧 Gelişmiş Ayarlar</h3>
+                            <p class="section-description">Bot'un gelişmiş özellik ve limitlerini ayarlayın</p>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="credit" class="form-label">Kredi</label>
+                                    <input type="number" id="credit" name="credit" class="form-input" min="0" aria-describedby="credit-help">
+                                    <div id="credit-help" class="form-help">Bot'un mevcut kredi miktarı</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="boosts" class="form-label">Boost Sayısı</label>
+                                    <input type="number" id="boosts" name="boosts" class="form-input" min="0" aria-describedby="boosts-help">
+                                    <div id="boosts-help" class="form-help">Bot'un kullanabileceği boost sayısı</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="preferredGender" class="form-label">Tercih Edilen Cinsiyet</label>
+                                    <select id="preferredGender" name="preferredGender" class="form-select" aria-describedby="preferred-help">
+                                        <option value="">Seçiniz</option>
+                                        <option value="male">Erkek</option>
+                                        <option value="female">Kadın</option>
+                                        <option value="both">Her İkisi</option>
+                                        <option value="non-binary">Non-binary</option>
+                                        <option value="other">Diğer</option>
+                                    </select>
+                                    <div id="preferred-help" class="form-help">Bot'un eşleşme tercihi</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Action Buttons -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <span class="btn-icon">💾</span>
+                            Değişiklikleri Kaydet
+                        </button>
+                        <button type="button" id="resetBtn" class="btn btn-outline btn-large">
+                            <span class="btn-icon">🔄</span>
+                            Sıfırla
+                        </button>
+                        <button type="button" id="deleteBtn" class="btn btn-danger btn-large">
+                            <span class="btn-icon">🗑️</span>
+                            Bot'u Sil
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal" role="dialog" aria-labelledby="success-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header success">
+                <h3 id="success-title">✅ Başarılı</h3>
+                <button class="modal-close" aria-label="Kapat">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="successMessage">Bot başarıyla güncellendi!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" data-action="close-modal">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal" role="dialog" aria-labelledby="confirm-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header warning">
+                <h3 id="confirm-title">⚠️ Onay Gerekli</h3>
+                <button class="modal-close" aria-label="Kapat">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Bu işlemi gerçekleştirmek istediğinizden emin misiniz?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="confirmYes">Evet</button>
+                <button class="btn btn-outline" id="confirmNo">Hayır</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/header-loader.js"></script>
+    <script src="js/sidebar-loader.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/bot-edit.js"></script>
+</body>
+</html>

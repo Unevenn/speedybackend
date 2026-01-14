@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Admin Panel</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/messages.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Header Component -->
+        <div id="header-component"></div>
+
+        <!-- Sidebar will be loaded dynamically -->
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Messages Management</h2>
+                    <p>Monitor matched users and their conversations</p>
+                </div>
+
+                <!-- Message Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-header">
+                            <div class="stat-icon">💬</div>
+                            <div class="stat-trend positive">+8%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalMatchesCount">-</h3>
+                            <p>Toplam Eşleşme</p>
+                            <span class="stat-subtitle">Tüm eşleşmeler</span>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <div class="stat-icon">⏰</div>
+                            <div class="stat-trend negative">-5%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="finishedMatchesCount">-</h3>
+                            <p>Biten Eşleşme</p>
+                            <span class="stat-subtitle">Süresi dolmuş eşleşmeler</span>
+                        </div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-header">
+                            <div class="stat-icon">❌</div>
+                            <div class="stat-trend negative">-10%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="expiredMatchesCount">-</h3>
+                            <p>Expired Eşleşme</p>
+                            <span class="stat-subtitle">Chat süresi dolmuş</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters and Search -->
+                <div class="filters-section">
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="Search by user names..." class="search-input">
+                        <button id="searchBtn" class="btn btn-primary">🔍</button>
+                    </div>
+                    <div class="filter-controls">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="all">All Matches</option>
+                            <option value="matched" selected>Matched</option>
+                            <option value="active">Active</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                        <select id="sortBy" class="filter-select">
+                            <option value="recent">Most Recent</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="messages">Most Messages</option>
+                            <option value="score">Highest Score</option>
+                        </select>
+                        <button id="refreshBtn" class="btn btn-secondary">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Messages Table -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Matched Conversations</h3>
+                        <div class="table-actions">
+                            <button id="exportBtn" class="btn btn-outline">📥 Export</button>
+                        </div>
+                    </div>
+                    
+                    <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Loading matches...</p>
+                    </div>
+
+                    <table class="data-table" id="messagesTable">
+                        <thead>
+                            <tr>
+                                <th>Match ID</th>
+                                <th>Participants</th>
+                                <th>Match Score</th>
+                                <th>Status</th>
+                                <th>Last Message</th>
+                                <th>Matched At</th>
+                                <th>Chat Expires</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messagesTableBody">
+                            <!-- Messages will be loaded here -->
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            <span id="paginationInfo">Showing 0 - 0 of 0 matches</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="prevPageBtn" class="btn btn-outline" disabled>← Previous</button>
+                            <div class="page-numbers" id="pageNumbers">
+                                <!-- Page numbers will be generated here -->
+                            </div>
+                            <button id="nextPageBtn" class="btn btn-outline" disabled>Next →</button>
+                        </div>
+                        <div class="pagination-size">
+                            <select id="pageSizeSelect" class="filter-select">
+                                <option value="10">10 per page</option>
+                                <option value="25" selected>25 per page</option>
+                                <option value="50">50 per page</option>
+                                <option value="100">100 per page</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Match Detail Modal -->
+    <div id="matchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Match Details</h3>
+                <span class="close" id="closeMatchModal">&times;</span>
+            </div>
+            <div class="modal-body" id="matchModalBody">
+                <!-- Match details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button id="closeModalBtn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/header-loader.js"></script>
+    <script src="js/messages.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        // Initialize Messages Manager
+        document.addEventListener('DOMContentLoaded', function() {
+            window.messagesManager = new MessagesManager();
+            window.messagesManager.init();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin Panel</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Header -->
+        <!-- Header Component -->
+        <div id="header-component"></div>
+
+        <!-- Sidebar will be loaded dynamically -->
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Dashboard Overview</h2>
+                    <p>Monitor your platform's performance and user activity</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-header">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-trend positive">+12%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalUsers">-</h3>
+                            <p>Total Users</p>
+                            <span class="stat-subtitle">All registered users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-header">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-trend positive">+8%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="activeUsers">-</h3>
+                            <p>Active Users</p>
+                            <span class="stat-subtitle">Last 30 days</span>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <div class="stat-icon">💕</div>
+                            <div class="stat-trend positive">+15%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalMatches">-</h3>
+                            <p>Total Matches</p>
+                            <span class="stat-subtitle">Successful connections</span>
+                        </div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="stat-header">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-trend positive">+5%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="todaySignups">-</h3>
+                            <p>Today's Signups</p>
+                            <span class="stat-subtitle">New registrations</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content Grid -->
+                <div class="dashboard-grid">
+                    <!-- Quick Actions -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h3>Quick Actions</h3>
+                            <span class="section-subtitle">Common administrative tasks</span>
+                        </div>
+                        <div class="action-cards">
+                            <a href="users.html" class="action-card">
+                                <div class="action-icon">👥</div>
+                                <div class="action-content">
+                                    <h4>Manage Users</h4>
+                                    <p>View, edit, and manage user accounts</p>
+                                </div>
+                                <div class="action-arrow">→</div>
+                            </a>
+                            <a href="#" class="action-card">
+                                <div class="action-icon">👨‍💼</div>
+                                <div class="action-content">
+                                    <h4>Admin Panel</h4>
+                                    <p>Manage administrator accounts</p>
+                                </div>
+                                <div class="action-arrow">→</div>
+                            </a>
+                            <a href="#" class="action-card">
+                                <div class="action-icon">🤖</div>
+                                <div class="action-content">
+                                    <h4>Bot Management</h4>
+                                    <p>Configure and monitor bots</p>
+                                </div>
+                                <div class="action-arrow">→</div>
+                            </a>
+                            <a href="#" class="action-card">
+                                <div class="action-icon">📈</div>
+                                <div class="action-content">
+                                    <h4>Analytics</h4>
+                                    <p>View detailed analytics and insights</p>
+                                </div>
+                                <div class="action-arrow">→</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- System Status -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h3>System Status</h3>
+                            <span class="section-subtitle">Real-time system health</span>
+                        </div>
+                        <div class="status-cards">
+                            <div class="status-item">
+                                <div class="status-indicator online"></div>
+                                <div class="status-content">
+                                    <h4>Server Status</h4>
+                                    <p>Online</p>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-indicator online"></div>
+                                <div class="status-content">
+                                    <h4>Database</h4>
+                                    <p>Connected</p>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-indicator warning"></div>
+                                <div class="status-content">
+                                    <h4>API Response</h4>
+                                    <p>125ms avg</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-section full-width">
+                    <div class="section-header">
+                        <div>
+                            <h3>Recent Activity</h3>
+                            <p class="section-subtitle">Latest system activities and user actions</p>
+                        </div>
+                        <div class="section-actions">
+                            <button class="btn btn-outline">View All</button>
+                        </div>
+                    </div>
+                    <div class="activity-container">
+                        <div class="activity-list" id="recent-activities">
+                            <div class="activity-item">
+                                <div class="activity-icon">👤</div>
+                                <div class="activity-content">
+                                    <p>New user registered: john_doe</p>
+                                    <span class="activity-time">2 minutes ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">🔧</div>
+                                <div class="activity-content">
+                                    <p>System maintenance completed</p>
+                                    <span class="activity-time">15 minutes ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">📊</div>
+                                <div class="activity-content">
+                                    <p>Daily backup completed successfully</p>
+                                    <span class="activity-time">1 hour ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Tab Contents -->
+        <div id="users-content" class="tab-content">
+            <div class="loading">Loading users...</div>
+        </div>
+        
+        <div id="admins-content" class="tab-content">
+            <div class="loading">Loading admins...</div>
+        </div>
+        
+        <div id="bots-content" class="tab-content">
+            <div class="loading">Loading bots...</div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/header-loader.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        class Dashboard {
+            constructor() {
+                this.api = new AdminAPI();
+                this.auth = new AdminAuth();
+                this.init();
+            }
+
+            async init() {
+                // Check authentication
+                const isAuthenticated = await this.auth.checkAuth();
+                if (!isAuthenticated) {
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+
+                // Initialize sidebar
+                this.sidebar = new SidebarManager();
+                await this.sidebar.init();
+                this.sidebar.setActivePage('dashboard');
+
+                // Bind events
+                this.auth.bindLogoutButton();
+                
+                // Load dashboard data
+                await this.loadDashboardData();
+            }
+
+            async loadDashboardData() {
+                try {
+                    // Load stats
+                    const stats = await this.api.getDashboardStats();
+                    this.renderStats(stats);
+
+                    // Load recent activity
+                    const activity = await this.api.getRecentActivity();
+                    this.renderRecentActivity(activity);
+                } catch (error) {
+                    console.error('Failed to load dashboard data:', error);
+                    this.showMessage('Failed to load dashboard data', 'error');
+                }
+            }
+
+            renderStats(stats) {
+                document.getElementById('totalUsers').textContent = stats.totalUsers || '0';
+                document.getElementById('activeUsers').textContent = stats.activeUsers || '0';
+                document.getElementById('totalMatches').textContent = stats.totalMatches || '0';
+                document.getElementById('todaySignups').textContent = stats.todaySignups || '0';
+            }
+
+            renderRecentActivity(activities) {
+                const container = document.getElementById('recentActivity');
+                
+                if (!activities || activities.length === 0) {
+                    container.innerHTML = '<div class="no-data">No recent activity</div>';
+                    return;
+                }
+
+                const html = activities.map(activity => `
+                    <div class="activity-item">
+                        <div class="activity-icon">${this.getActivityIcon(activity.type)}</div>
+                        <div class="activity-content">
+                            <p>${activity.description}</p>
+                            <span class="activity-time">${this.formatDate(activity.createdAt)}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = html;
+            }
+
+            getActivityIcon(type) {
+                const icons = {
+                    'user_signup': '👤',
+                    'user_login': '🔑',
+                    'match_created': '💕',
+                    'message_sent': '💬',
+                    'report_created': '⚠️'
+                };
+                return icons[type] || '📝';
+            }
+
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diff = now - date;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (minutes < 1) return 'Just now';
+                if (minutes < 60) return `${minutes}m ago`;
+                if (hours < 24) return `${hours}h ago`;
+                if (days < 7) return `${days}d ago`;
+                return date.toLocaleDateString();
+            }
+
+            showMessage(message, type = 'info') {
+                // Create and show message
+                const messageEl = document.createElement('div');
+                messageEl.className = `alert alert-${type}`;
+                messageEl.textContent = message;
+                document.body.appendChild(messageEl);
+
+                setTimeout(() => {
+                    messageEl.remove();
+                }, 5000);
+            }
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            new Dashboard();
+        });
+    </script>
+</body>
+</html>

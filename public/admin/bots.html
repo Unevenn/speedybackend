@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bots - Admin Panel</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/users.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/bot-modal.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Header Component -->
+        <div id="header-component"></div>
+
+        <!-- Sidebar will be loaded dynamically -->
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Bot Management</h2>
+                    <p>Manage and monitor all bot users</p>
+                </div>
+
+                <!-- Bot Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-header">
+                            <div class="stat-icon">🤖</div>
+                            <div class="stat-trend positive">+12%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalUsersCount">-</h3>
+                            <p>Total Bots</p>
+                            <span class="stat-subtitle">All bot users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-header">
+                            <div class="stat-icon">👨</div>
+                            <div class="stat-trend positive">+8%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="maleUsersCount">-</h3>
+                            <p>Male Bots</p>
+                            <span class="stat-subtitle">Male bot users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <div class="stat-icon">👩</div>
+                            <div class="stat-trend positive">+15%</div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="femaleUsersCount">-</h3>
+                            <p>Female Bots</p>
+                            <span class="stat-subtitle">Female bot users</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bots Table Section -->
+                <div class="dashboard-section full-width">
+                    <div class="section-header">
+                        <div>
+                            <h3>All Bots</h3>
+                            <p class="section-subtitle">Manage bot accounts and permissions</p>
+                        </div>
+                        <div class="section-actions">
+                            <button id="createBotBtn" class="btn btn-primary">🤖 Bot Oluştur</button>
+                            <button id="refreshBtn" class="btn btn-outline">🔄 Refresh</button>
+                        </div>
+                    </div>
+
+                    <!-- Filters and Search -->
+                    <div class="filters-container">
+                        <div class="filter-group">
+                            <input type="text" id="searchInput" class="form-input" placeholder="Search by name or email...">
+                        </div>
+                        <div class="filter-group">
+                            <select id="statusFilter" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="limitSelect" class="form-select">
+                                <option value="10">10 per page</option>
+                                <option value="25">25 per page</option>
+                                <option value="50">50 per page</option>
+                                <option value="100">100 per page</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Bots Table -->
+                    <div class="table-container">
+                        <table class="data-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Bot</th>
+                                    <th>Email</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Status</th>
+                                    <th>Verified</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="8" class="loading-cell">
+                                        <div class="loading-spinner"></div>
+                                        Loading bots...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            <span id="paginationInfo">Showing 0 of 0 bots</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="prevBtn" class="btn btn-outline btn-sm" disabled>← Previous</button>
+                            <div id="pageNumbers" class="page-numbers"></div>
+                            <button id="nextBtn" class="btn btn-outline btn-sm" disabled>Next →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bot Detail Modal -->
+    <div id="userModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bot Details</h3>
+                <button class="modal-close" data-action="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="userModalBody">
+                <!-- Bot details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-action="close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Bot Modal -->
+    <div id="createBotModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yeni Bot Oluştur</h3>
+                <button class="modal-close" data-action="close-create-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createBotForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="botName">İsim *</label>
+                            <input type="text" id="botName" name="name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="botEmail">Email *</label>
+                            <input type="email" id="botEmail" name="email" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="botAge">Yaş *</label>
+                            <input type="number" id="botAge" name="age" class="form-input" min="18" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="botGender">Cinsiyet *</label>
+                            <select id="botGender" name="gender" class="form-select" required>
+                                <option value="">Seçiniz</option>
+                                <option value="male">Erkek</option>
+                                <option value="female">Kadın</option>
+                                <option value="non-binary">Non-binary</option>
+                                <option value="other">Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="botHeight">Boy (cm)</label>
+                            <input type="number" id="botHeight" name="height" class="form-input" min="100" max="250">
+                        </div>
+                        <div class="form-group">
+                            <label for="botZodiac">Burç</label>
+                            <select id="botZodiac" name="zodiacSign" class="form-select">
+                                <option value="">Seçiniz</option>
+                                <option value="Koç">Koç</option>
+                                <option value="Boğa">Boğa</option>
+                                <option value="İkizler">İkizler</option>
+                                <option value="Yengeç">Yengeç</option>
+                                <option value="Aslan">Aslan</option>
+                                <option value="Başak">Başak</option>
+                                <option value="Terazi">Terazi</option>
+                                <option value="Akrep">Akrep</option>
+                                <option value="Yay">Yay</option>
+                                <option value="Oğlak">Oğlak</option>
+                                <option value="Kova">Kova</option>
+                                <option value="Balık">Balık</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="botCity">Şehir</label>
+                        <input type="text" id="botCity" name="city" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="botInterests">İlgi Alanları (virgülle ayırın)</label>
+                        <input type="text" id="botInterests" name="interests" class="form-input" placeholder="müzik, spor, sinema">
+                    </div>
+                    <div class="form-group">
+                        <label for="botProfileImages">Profil Fotoğrafları</label>
+                        <input type="file" id="botProfileImages" name="profileImages" class="form-input" multiple accept="image/*">
+                        <small class="form-help">Birden fazla fotoğraf seçebilirsiniz</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-action="close-create-modal">İptal</button>
+                <button type="submit" form="createBotForm" class="btn btn-primary">Bot Oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/header-loader.js"></script>
+    <script src="js/bot-modal.js"></script>
+    <script src="js/bot.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        // Initialize the bot manager when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new BotManager();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,721 @@
+[
+  {
+    "id": "68b304a987c14c152457140e",
+    "email": "deniz37531@botmail.com",
+    "name": "Deniz",
+    "gender": "male",
+    "age": 33,
+    "height": 167,
+    "deviceId": "bot_vwux9c0sz_1756562601489",
+    "platform": "android",
+    "deviceCountry": "au",
+    "deviceLocale": "es",
+    "referrer": "google",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562601254_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        40.27410041266681,
+        41.76231794206111
+      ]
+    },
+    "interests": [
+      "contemporary_art",
+      "gym",
+      "swimming_pool"
+    ],
+    "subscribeStatus": "None",
+    "credit": 132,
+    "boosts": 4,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "dating",
+      "meetingPlace": "park",
+      "outdoorActivity": "hiking",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304a987c14c1524571410",
+    "email": "oya56052@botmail.com",
+    "name": "Oya",
+    "gender": "female",
+    "age": 29,
+    "height": 159,
+    "deviceId": "bot_ifklq07cc_1756562601861",
+    "platform": "ios",
+    "deviceCountry": "au",
+    "deviceLocale": "pt",
+    "referrer": null,
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562601632_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        26.34646261634949,
+        40.731503657907254
+      ]
+    },
+    "interests": [
+      "street_food",
+      "science_center",
+      "atm",
+      "planetarium",
+      "nail_salon",
+      "craft_store"
+    ],
+    "subscribeStatus": "None",
+    "credit": 115,
+    "boosts": 5,
+    "isVerified": false,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "friendship",
+      "meetingPlace": "mall",
+      "outdoorActivity": "running",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304aa87c14c1524571412",
+    "email": "burak25703@botmail.com",
+    "name": "Burak",
+    "gender": "male",
+    "age": 31,
+    "height": 188,
+    "deviceId": "bot_w8yhte5e1_1756562602235",
+    "platform": "android",
+    "deviceCountry": "ca",
+    "deviceLocale": "de",
+    "referrer": "youtube",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562602007_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        31.66068417079307,
+        39.50944146715633
+      ]
+    },
+    "interests": [
+      "post_office",
+      "photography_studio",
+      "bike_path",
+      "dance_studio",
+      "lake",
+      "soccer_field",
+      "cafe",
+      "jazz_club",
+      "coffee_shop"
+    ],
+    "subscribeStatus": "None",
+    "credit": 104,
+    "boosts": 3,
+    "isVerified": false,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "casual",
+      "meetingPlace": "restaurant",
+      "outdoorActivity": "walking",
+      "indoorActivity": "cooking",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304ad87c14c1524571416",
+    "email": "tolga92155@botmail.com",
+    "name": "Tolga",
+    "gender": "male",
+    "age": 23,
+    "height": 172,
+    "deviceId": "bot_o902jnjo3_1756562605044",
+    "platform": "ios",
+    "deviceCountry": "us",
+    "deviceLocale": "nl",
+    "referrer": "google",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562604739_0.jpg"
+    ],
+    "location": null,
+    "interests": [
+      "monument",
+      "sauna",
+      "toy_museum",
+      "shopping_mall",
+      "food_festival",
+      "festival"
+    ],
+    "subscribeStatus": "None",
+    "credit": 140,
+    "boosts": 1,
+    "isVerified": true,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "dating",
+      "meetingPlace": "park",
+      "outdoorActivity": "running",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304ad87c14c1524571418",
+    "email": "derya56146@botmail.com",
+    "name": "Derya",
+    "gender": "female",
+    "age": 27,
+    "height": 159,
+    "deviceId": "bot_hjsyz28dx_1756562605422",
+    "platform": "android",
+    "deviceCountry": "es",
+    "deviceLocale": "en",
+    "referrer": "organic",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562605188_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        29.62884261535188,
+        41.55155834376761
+      ]
+    },
+    "interests": [
+      "bistro",
+      "university",
+      "squash_court",
+      "jazz_club",
+      "history_museum",
+      "cafe"
+    ],
+    "subscribeStatus": "None",
+    "credit": 145,
+    "boosts": 5,
+    "isVerified": true,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "friendship",
+      "meetingPlace": "cafe",
+      "outdoorActivity": "cycling",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304ad87c14c152457141a",
+    "email": "mer71557@botmail.com",
+    "name": "Ömer",
+    "gender": "male",
+    "age": 20,
+    "height": 177,
+    "deviceId": "bot_4alokhsg8_1756562605796",
+    "platform": "android",
+    "deviceCountry": "au",
+    "deviceLocale": "tr",
+    "referrer": "organic",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562605566_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        42.31365491644405,
+        41.77259560898833
+      ]
+    },
+    "interests": [
+      "airport",
+      "theater",
+      "swimming_pool",
+      "wine_bar",
+      "rock_climbing",
+      "craft_store",
+      "viewpoint",
+      "mini_golf",
+      "trivia_night",
+      "electronics_store"
+    ],
+    "subscribeStatus": "None",
+    "credit": 126,
+    "boosts": 1,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "friendship",
+      "meetingPlace": "restaurant",
+      "outdoorActivity": "running",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304ae87c14c152457141c",
+    "email": "oya20638@botmail.com",
+    "name": "Oya",
+    "gender": "female",
+    "age": 23,
+    "height": 166,
+    "deviceId": "bot_emzf5ytoi_1756562606164",
+    "platform": "ios",
+    "deviceCountry": "ca",
+    "deviceLocale": "de",
+    "referrer": null,
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562605938_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        32.59321953218801,
+        37.10613224254314
+      ]
+    },
+    "interests": [
+      "pizza_place",
+      "laser_tag",
+      "sushi_restaurant",
+      "mini_golf",
+      "comedy_club",
+      "nightclub",
+      "live_music_venue",
+      "bakery"
+    ],
+    "subscribeStatus": "None",
+    "credit": 100,
+    "boosts": 4,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "friendship",
+      "meetingPlace": "mall",
+      "outdoorActivity": "running",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": false
+    }
+  },
+  {
+    "id": "68b304ae87c14c152457141e",
+    "email": "cem38559@botmail.com",
+    "name": "Cem",
+    "gender": "male",
+    "age": 27,
+    "height": 180,
+    "deviceId": "bot_scm2np1mj_1756562606539",
+    "platform": "ios",
+    "deviceCountry": "de",
+    "deviceLocale": "it",
+    "referrer": "youtube",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562606305_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        34.92950343321341,
+        36.45571622861134
+      ]
+    },
+    "interests": [
+      "beauty_salon",
+      "festival",
+      "vintage_shop",
+      "wine_bar",
+      "massage_center"
+    ],
+    "subscribeStatus": "None",
+    "credit": 107,
+    "boosts": 2,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "friendship",
+      "meetingPlace": "park",
+      "outdoorActivity": "sports",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b087c14c1524571420",
+    "email": "fatma1037610@botmail.com",
+    "name": "Fatma",
+    "gender": "female",
+    "age": 22,
+    "height": 169,
+    "deviceId": "bot_lfv07xyqk_1756562608978",
+    "platform": "android",
+    "deviceCountry": "gb",
+    "deviceLocale": "ru",
+    "referrer": "tiktok",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562608688_0.jpg"
+    ],
+    "location": null,
+    "interests": [
+      "food_truck",
+      "food_court",
+      "sauna",
+      "cafe",
+      "photography_studio",
+      "fast_food",
+      "pottery_class",
+      "comedy_club",
+      "pizza_place"
+    ],
+    "subscribeStatus": "None",
+    "credit": 134,
+    "boosts": 3,
+    "isVerified": false,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "casual",
+      "meetingPlace": "cafe",
+      "outdoorActivity": "cycling",
+      "indoorActivity": "music",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b187c14c1524571422",
+    "email": "orhan584511@botmail.com",
+    "name": "Orhan",
+    "gender": "male",
+    "age": 22,
+    "height": 169,
+    "deviceId": "bot_0osg3w9v3_1756562609344",
+    "platform": "ios",
+    "deviceCountry": "us",
+    "deviceLocale": "ru",
+    "referrer": "facebook",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562609120_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        44.41964148693509,
+        36.48659683625282
+      ]
+    },
+    "interests": [
+      "taxi",
+      "science_museum",
+      "cultural_center",
+      "rock_climbing",
+      "picnic_area"
+    ],
+    "subscribeStatus": "None",
+    "credit": 107,
+    "boosts": 5,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "casual",
+      "meetingPlace": "restaurant",
+      "outdoorActivity": "sports",
+      "indoorActivity": "reading",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b187c14c1524571424",
+    "email": "pnar374812@botmail.com",
+    "name": "Pınar",
+    "gender": "female",
+    "age": 31,
+    "height": 166,
+    "deviceId": "bot_plu8dec25_1756562609707",
+    "platform": "android",
+    "deviceCountry": "ca",
+    "deviceLocale": "it",
+    "referrer": "youtube",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562609488_0.jpg"
+    ],
+    "location": null,
+    "interests": [
+      "bar",
+      "synagogue",
+      "cinema"
+    ],
+    "subscribeStatus": "None",
+    "credit": 139,
+    "boosts": 3,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "dating",
+      "meetingPlace": "cafe",
+      "outdoorActivity": "hiking",
+      "indoorActivity": "movies",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b387c14c1524571428",
+    "email": "sibel718014@botmail.com",
+    "name": "Sibel",
+    "gender": "female",
+    "age": 27,
+    "height": 161,
+    "deviceId": "bot_79q4ytlt1_1756562611035",
+    "platform": "ios",
+    "deviceCountry": "us",
+    "deviceLocale": "pt",
+    "referrer": "organic",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562610227_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        35.117738739469665,
+        40.91712179720273
+      ]
+    },
+    "interests": [
+      "jewelry_store",
+      "museum",
+      "contemporary_art",
+      "arcade",
+      "opera_house"
+    ],
+    "subscribeStatus": "None",
+    "credit": 131,
+    "boosts": 1,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "dating",
+      "meetingPlace": "restaurant",
+      "outdoorActivity": "sports",
+      "indoorActivity": "movies",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b587c14c152457142a",
+    "email": "orhan254815@botmail.com",
+    "name": "Orhan",
+    "gender": "male",
+    "age": 19,
+    "height": 174,
+    "deviceId": "bot_zqoy3q1xi_1756562613468",
+    "platform": "ios",
+    "deviceCountry": "gb",
+    "deviceLocale": "tr",
+    "referrer": "instagram",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562613177_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        26.519555114112748,
+        41.28029080366508
+      ]
+    },
+    "interests": [
+      "taxi",
+      "casino",
+      "wine_bar",
+      "dance_club",
+      "diner"
+    ],
+    "subscribeStatus": "None",
+    "credit": 135,
+    "boosts": 4,
+    "isVerified": true,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "casual",
+      "meetingPlace": "beach",
+      "outdoorActivity": "cycling",
+      "indoorActivity": "music",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b587c14c152457142c",
+    "email": "yasemin686716@botmail.com",
+    "name": "Yasemin",
+    "gender": "female",
+    "age": 35,
+    "height": 172,
+    "deviceId": "bot_rbtj6rxvm_1756562613839",
+    "platform": "ios",
+    "deviceCountry": "au",
+    "deviceLocale": "it",
+    "referrer": null,
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562613610_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        30.410010479479233,
+        41.71325718979696
+      ]
+    },
+    "interests": [
+      "flea_market",
+      "pottery_class",
+      "brewery",
+      "cinema",
+      "theater",
+      "trivia_night"
+    ],
+    "subscribeStatus": "None",
+    "credit": 135,
+    "boosts": 1,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "friendship",
+      "meetingPlace": "mall",
+      "outdoorActivity": "cycling",
+      "indoorActivity": "cooking",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b687c14c152457142e",
+    "email": "orhan644217@botmail.com",
+    "name": "Orhan",
+    "gender": "male",
+    "age": 31,
+    "height": 172,
+    "deviceId": "bot_laarqvh5i_1756562614211",
+    "platform": "ios",
+    "deviceCountry": "de",
+    "deviceLocale": "de",
+    "referrer": "instagram",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562613981_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        30.16928997318295,
+        40.624877016684046
+      ]
+    },
+    "interests": [
+      "opera_house",
+      "mosque",
+      "restaurant",
+      "food_festival",
+      "museum",
+      "viewpoint",
+      "billiards",
+      "meditation_center",
+      "playground",
+      "mini_golf"
+    ],
+    "subscribeStatus": "None",
+    "credit": 146,
+    "boosts": 4,
+    "isVerified": false,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "dating",
+      "meetingPlace": "beach",
+      "outdoorActivity": "walking",
+      "indoorActivity": "gaming",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b687c14c1524571430",
+    "email": "seda379218@botmail.com",
+    "name": "Seda",
+    "gender": "female",
+    "age": 35,
+    "height": 167,
+    "deviceId": "bot_jwta900ku_1756562614583",
+    "platform": "android",
+    "deviceCountry": "ca",
+    "deviceLocale": "ar",
+    "referrer": "google",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562614353_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        44.998643720257306,
+        39.53857126397843
+      ]
+    },
+    "interests": [
+      "amusement_park",
+      "bouldering",
+      "park"
+    ],
+    "subscribeStatus": "None",
+    "credit": 149,
+    "boosts": 3,
+    "isVerified": false,
+    "spotifyConnected": true,
+    "preferences": {
+      "purpose": "dating",
+      "meetingPlace": "park",
+      "outdoorActivity": "sports",
+      "indoorActivity": "music",
+      "preferencesCompleted": true
+    }
+  },
+  {
+    "id": "68b304b787c14c1524571432",
+    "email": "abdullah526219@botmail.com",
+    "name": "Abdullah",
+    "gender": "male",
+    "age": 32,
+    "height": 186,
+    "deviceId": "bot_6xlofroe4_1756562615785",
+    "platform": "android",
+    "deviceCountry": "it",
+    "deviceLocale": "tr",
+    "referrer": "tiktok",
+    "profileImages": [
+      "/uploads/profiles/ai_photo_1756562614723_0.jpg"
+    ],
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        27.0775623257442,
+        39.52382050187063
+      ]
+    },
+    "interests": [
+      "ski_resort",
+      "fine_dining",
+      "nature_reserve",
+      "sailing",
+      "nightclub",
+      "snowboarding",
+      "art_gallery",
+      "cultural_center",
+      "escape_room"
+    ],
+    "subscribeStatus": "None",
+    "credit": 100,
+    "boosts": 5,
+    "isVerified": true,
+    "spotifyConnected": false,
+    "preferences": {
+      "purpose": "casual",
+      "meetingPlace": "mall",
+      "outdoorActivity": "running",
+      "indoorActivity": "reading",
+      "preferencesCompleted": true
+    }
+  }
+]
