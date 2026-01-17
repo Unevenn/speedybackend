@@ -758,6 +758,61 @@ router.get('/', asyncHandler(async (req, res) => {
         });
     }
 
+    if (aiOnly) {
+        const agg = await Match.aggregate(pipeline).option({ allowDiskUse: true });
+        const dataAgg = agg[0] || { data: [], total: [] };
+        let matches = dataAgg.data || [];
+        
+        if (matches.length > 0) {
+            const matchIds = matches.map(m => m._id);
+            // Fetch the latest AI message for each match
+            const relevantMessages = await Message.aggregate([
+                { 
+                    $match: { 
+                        matchId: { $in: matchIds },
+                        'metadata.isAiMessage': true,
+                        isDeleted: false
+                    } 
+                },
+                { $sort: { createdAt: -1 } },
+                {
+                    $group: {
+                        _id: '$matchId',
+                        message: { $first: '$$ROOT' }
+                    }
+                }
+            ]);
+
+            const messageMap = new Map(relevantMessages.map(item => [item._id.toString(), item.message]));
+
+            matches = matches.map(match => {
+                const relevantMsg = messageMap.get(match._id.toString());
+                if (relevantMsg) {
+                    return {
+                        ...match,
+                        lastMessage: {
+                            content: relevantMsg.content,
+                            sentAt: relevantMsg.createdAt,
+                            senderId: relevantMsg.senderId
+                        }
+                    };
+                }
+                return match;
+            });
+            
+            dataAgg.data = matches;
+        }
+
+        const total = (dataAgg.total[0] && dataAgg.total[0].total) ? dataAgg.total[0].total : 0;
+        const totalPages = Math.ceil(total / limit);
+        var data = { matches, total, totalPages, currentPage: page, pageSize: limit };
+
+        return res.status(200).json({
+            status: 'success',
+            data
+        });
+    }
+
     const agg = await Match.aggregate(pipeline).option({ allowDiskUse: true });
     const dataAgg = agg[0] || { data: [], total: [] };
     const matches = dataAgg.data || [];
@@ -768,6 +823,41 @@ router.get('/', asyncHandler(async (req, res) => {
     res.status(200).json({
         status: 'success',
         data
+    });
+}));
+
+// @route   GET /api/admin/matches/all-messages
+// @desc    Get all messages (stream)
+// @access  Private (Admin only)
+router.get('/all-messages', asyncHandler(async (req, res) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 50;
+    const skip = (page - 1) * limit;
+    const aiOnly = req.query.aiOnly === 'true';
+
+    const query = { isDeleted: false };
+    if (aiOnly) {
+        query['metadata.isAiMessage'] = true;
+    }
+
+    const messages = await Message.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate('senderId', 'name profileImages email')
+        .populate('receiverId', 'name profileImages email')
+        .lean();
+
+    const total = await Message.countDocuments(query);
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            messages,
+            total,
+            page,
+            pages: Math.ceil(total / limit)
+        }
     });
 }));
 
@@ -1076,12 +1166,21 @@ router.get('/export', asyncHandler(async (req, res) => {
     const status = req.query.status || 'matched';
     const search = req.query.search || '';
     const sortBy = req.query.sortBy || 'recent';
+    const aiOnly = req.query.aiOnly === 'true';
 
     // Build filter object
     let filter = {};
 
     if (status !== 'all') {
         filter.status = status;
+    }
+
+    if (aiOnly) {
+        const matchIds = await Message.find({ 
+            'metadata.isAiMessage': true,
+            isDeleted: false 
+        }).distinct('matchId');
+        filter._id = { $in: matchIds };
     }
 
     // Build sort object
@@ -1228,6 +1327,7 @@ router.get('/:id/messages', asyncHandler(async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 50;
     const skip = (page - 1) * limit;
+    const aiOnly = req.query.aiOnly === 'true';
 
     // Verify match exists
     const match = await Match.findById(matchId);
@@ -1239,14 +1339,19 @@ router.get('/:id/messages', asyncHandler(async (req, res) => {
     }
 
     // Get messages with pagination
+    const query = { matchId: matchId };
+    if (aiOnly) {
+        query['metadata.isAiMessage'] = true;
+    }
+
     const [messages, total] = await Promise.all([
-        Message.find({ matchId: matchId })
+        Message.find(query)
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
             .populate('senderId', 'name profilePicture')
             .lean(),
-        Message.countDocuments({ matchId: matchId })
+        Message.countDocuments(query)
     ]);
 
     const totalPages = Math.ceil(total / limit);

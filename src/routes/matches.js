@@ -312,6 +312,8 @@ router.post('/endRequest', auth, actionLimiter, validateInput(endRequestSchema),
 
     const currentUser = await User.findById(currentUserId);
 
+
+
     // Check if users are blocked
     if (currentUser.blockedUsers.includes(targetUserId) ||
       targetUser.blockedUsers.includes(currentUserId)) {
@@ -319,6 +321,28 @@ router.post('/endRequest', auth, actionLimiter, validateInput(endRequestSchema),
         success: false,
         message: 'Cannot request blocked user',
       });
+    }
+
+    // Check daily like limit for non-premium users
+    if (currentUser.subscribeStatus === 'None') {
+      const limitsReset = currentUser.checkAndResetDailyLimits();
+      if (limitsReset) {
+        await currentUser.save({ validateBeforeSave: false });
+      }
+
+      // Check if limit reached
+      const DAILY_LIKE_LIMIT = 20;
+      if (currentUser.dailyLikesCount >= DAILY_LIKE_LIMIT) {
+        return res.status(403).json({
+          success: false,
+          message: 'Günlük beğeni limitine ulaştınız. Sınırsız beğeni için Premium\'a geçin.',
+          code: 'DAILY_LIMIT_REACHED'
+        });
+      }
+
+      // Increment counter (will be saved at the end of the function)
+      currentUser.dailyLikesCount = (currentUser.dailyLikesCount || 0) + 1;
+      currentUser.lastLikeDate = new Date();
     }
 
     // Check for existing match
@@ -406,8 +430,6 @@ router.post('/endRequest', auth, actionLimiter, validateInput(endRequestSchema),
         Notification.createMatchNotification(targetUserId, currentUser, match._id),
       ]);
     }
-
-
 
 
     await Promise.all([
@@ -771,7 +793,16 @@ router.post('/createRequest', auth, actionLimiter, validateInput(createRequestSc
     }
 
     const currentUser = await User.findById(currentUserId);
+    // Check for boosts
+    if (!currentUser.boosts || currentUser.boosts < 1) {
+      return res.status(403).json({
+        success: false,
+        message: 'No boosts available',
+      });
+    }
 
+    // Decrease current user's boost count
+    currentUser.boosts -= 1;
     // Check if users are blocked
     if (currentUser.blockedUsers.includes(targetUserId) ||
       targetUser.blockedUsers.includes(currentUserId)) {
@@ -856,13 +887,6 @@ router.post('/createRequest', auth, actionLimiter, validateInput(createRequestSc
     }
 
     await match.save();
-
-    // Create match notifications for both users (direct chat created)
-    await Promise.all([
-      Notification.createMatchNotification(currentUserId, targetUser, match._id),
-      Notification.createMatchNotification(targetUserId, currentUser, match._id),
-    ]);
-
 
 
     await Promise.all([

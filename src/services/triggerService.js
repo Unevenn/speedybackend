@@ -1105,21 +1105,58 @@ class TriggerService {
         includeVoiceFlag = !!(promptDoc && promptDoc.allowVoice === true);
       } catch (_) { }
       console.log('🎛 AI structured response flags', { includeBlockFlag, includeVoiceFlag, voiceId: promptDoc?.voiceId || '', voiceModelId: promptDoc?.voiceModelId || '' });
-      const structured = await aiService.sendMessageStructured(
-        prompt,
-        messageHistory,
-        senderLanguage,
-        { includeBlockFlag, includeVoiceFlag }
-      );
 
-      if (!structured || !Array.isArray(structured.segments) || structured.segments.length === 0) {
+      const maxEmptyRetries = (() => {
+        const v = process.env.AI_STRUCTURED_EMPTY_MAX_RETRIES;
+        const n = v ? parseInt(v, 10) : 2;
+        return Number.isFinite(n) && n >= 0 ? n : 2;
+      })();
+      const emptyRetryDelayMs = (() => {
+        const v = process.env.AI_STRUCTURED_EMPTY_RETRY_DELAY_MS;
+        const n = v ? parseInt(v, 10) : null;
+        if (Number.isFinite(n) && n >= 0) return n;
+        return typeof aiService.togetherRetryDelayMs === 'number' ? aiService.togetherRetryDelayMs : 1500;
+      })();
+
+      let structured = null;
+      for (let attempt = 0; attempt <= maxEmptyRetries; attempt++) {
+        structured = await aiService.sendMessageStructured(
+          prompt,
+          messageHistory,
+          senderLanguage,
+          { includeBlockFlag, includeVoiceFlag }
+        );
+        const hasSegments = !!(structured && Array.isArray(structured.segments) && structured.segments.length > 0);
+        if (hasSegments) break;
+
         const details = structured?._error
           ? aiService.truncateString(structured._error, 1200)
           : '';
+        const tryLabel = `attempt=${attempt + 1}/${maxEmptyRetries + 1}`;
+        if (attempt < maxEmptyRetries) {
+          const expDelay = Math.min(emptyRetryDelayMs * Math.max(1, 2 ** attempt), 10000);
+          console.warn(`⏳ Empty AI structured response (${tryLabel}), retry in ${expDelay}ms`, details || '');
+          await new Promise(r => setTimeout(r, expDelay));
+          continue;
+        }
+
         const errorMessage = details
           ? `No AI response received: ${details}`
           : 'No AI response received';
         console.error('❌ No valid segments in AI response', structured?._error || null);
+
+        if (socketManager) {
+          const senderSocketId = socketManager.connectedUsers?.get(senderId.toString());
+          if (senderSocketId) {
+            socketManager.io.to(senderSocketId).emit('typing_stop', {
+              userId: botId,
+              matchId: matchId,
+              receiverId: senderId,
+              isTyping: false
+            });
+          }
+        }
+
         return { success: false, error: errorMessage };
       }
 

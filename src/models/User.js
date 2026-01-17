@@ -187,6 +187,19 @@ const userSchema = new mongoose.Schema({
     type: Number,
     min: 0,
   },
+  // Daily Interaction Limits
+  dailyLikesCount: {
+    type: Number,
+    default: 0
+  },
+  lastLikeDate: {
+    type: Date,
+    default: Date.now
+  },
+  lastFortuneWheelSpinDate: {
+    type: Date,
+    default: null
+  },
   totalSpentCoin: {
     type: Number,
     default: 0
@@ -434,6 +447,24 @@ userSchema.methods.updateLastActive = function () {
 userSchema.methods.setOffline = function () {
   this.isOnline = false;
   return this.save({ validateBeforeSave: false });
+};
+
+// Instance method to check and reset daily limits
+userSchema.methods.checkAndResetDailyLimits = function() {
+  const today = new Date();
+  const lastLike = this.lastLikeDate ? new Date(this.lastLikeDate) : new Date(0);
+  
+  // Check if it's a new day
+  const isSameDay = lastLike.getDate() === today.getDate() && 
+                    lastLike.getMonth() === today.getMonth() && 
+                    lastLike.getFullYear() === today.getFullYear();
+  
+  if (!isSameDay) {
+    this.dailyLikesCount = 0;
+    this.lastLikeDate = today;
+    return true;
+  }
+  return false;
 };
 
 // Instance method to update profile completion

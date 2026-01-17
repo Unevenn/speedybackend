@@ -112,8 +112,8 @@ class AIService {
 
   get togetherMaxTokens() {
     const v = process.env.TOGETHER_MAX_TOKENS;
-    const n = v ? parseInt(v, 10) : 256;
-    return Number.isFinite(n) && n > 1 ? n : 256;
+    const n = v ? parseInt(v, 10) : 4096;
+    return Number.isFinite(n) && n > 1 ? n : 4096;
   }
 
   get togetherMaxRetries() {
@@ -256,88 +256,7 @@ class AIService {
     return cleanedResponse || '';
   }
 
-  async sendMessageViaTogether(prompt, messageHistory = [], language = 'en') {
-    const client = await this.getTogetherClient();
-
-    // Mesaj geçmişini Together için uygun formata çevir (OpenAI formatı ile uyumlu)
-    const messages = [
-      { role: 'system', content: prompt },
-      ...messageHistory.map(msg => ({
-        role: msg.senderId === 'ai' ? 'assistant' : 'user',
-        content: msg.content
-      }))
-    ];
-
-    const primaryModel = process.env.TOGETHER_MODEL || 'openai/gpt-oss-20b';
-    const models = [primaryModel, ...this.togetherFallbackModels];
-
-    const parseRetryAfterMs = (err) => {
-      try {
-        const h = err?.response?.headers || err?.headers;
-        const val = h?.['retry-after'] || h?.get?.('retry-after');
-        const s = val ? parseFloat(val) : NaN;
-        if (Number.isFinite(s) && s > 0) return Math.round(s * 1000);
-      } catch (_) { }
-      return null;
-    };
-
-    for (const model of models) {
-      for (let attempt = 0; attempt < this.togetherMaxRetries; attempt++) {
-        const tryLabel = `model=${model} attempt=${attempt + 1}/${this.togetherMaxRetries}`;
-        try {
-
-          const chatCompletion = await client.chat.completions.create({
-            messages,
-            model,
-            stream: false,
-            max_tokens: this.togetherMaxTokens,
-          });
-
-          const aiResponse = chatCompletion?.choices?.[0]?.message?.content || '';
-          console.log(aiResponse);
-          const cleanedResponse = cleanMessageContent(aiResponse);
-          if (cleanedResponse && cleanedResponse.length > 0) {
-            if (cleanedResponse.length > this.togetherMaxResponseChars) {
-              console.warn(`⚠️ Together AI response too long (${cleanedResponse.length} > ${this.togetherMaxResponseChars}), returning empty`);
-              return '';
-            }
-            console.log(`✅ TogetherAI response (text): ${tryLabel}, chars=${cleanedResponse.length}, preview="${cleanedResponse.slice(0, 150)}"`);
-            return cleanedResponse;
-          }
-        } catch (error) {
-          const type = error?.error?.type || error?.response?.data?.error?.type || error?.type;
-          const msg = (error?.error?.message || error?.message || '').toLowerCase();
-          const isUnavailable = type === 'service_unavailable_error' || msg.includes('service unavailable');
-          const headerDelayMs = parseRetryAfterMs(error);
-          const baseDelay = headerDelayMs ?? this.togetherRetryDelayMs;
-          const expDelay = Math.min(baseDelay * Math.max(1, 2 ** attempt), 10000);
-          if (isUnavailable && attempt < this.togetherMaxRetries - 1) {
-            console.warn(`⏳ Together AI unavailable (${tryLabel}), retry in ${expDelay}ms`);
-            await new Promise(r => setTimeout(r, expDelay));
-            continue;
-          }
-          console.error(`❌ Together AI error (${tryLabel}):`, error);
-          break;
-        }
-      }
-      console.warn(`↩️ Switching to next Together model after retries: ${model}`);
-    }
-
-    // Provider fallback: try Replicate before returning empty
-    try {
-      console.warn('🔁 Trying Replicate as fallback provider');
-      const replicateResp = await this.sendMessageViaReplicate(prompt, messageHistory, language);
-      if (replicateResp && replicateResp.trim().length > 0) {
-        return replicateResp;
-      }
-    } catch (replicateErr) {
-      console.error('❌ Replicate fallback error:', replicateErr);
-    }
-
-    // Final fallback: return empty so caller can handle gracefully (no random text)
-    console.warn('⚠️ No AI response after retries and fallback provider');
-    return '';
-  }
+ 
 
   async sendStructuredMessageViaTogether(prompt, messageHistory = [], language = 'en', options = {}) {
     const client = await this.getTogetherClient();
@@ -365,6 +284,32 @@ class AIService {
 
     let lastError = null;
 
+    const cleanModelContent = (value) => {
+      if (typeof value !== 'string') return '';
+      return value.replace(/```json/g, '').replace(/```/g, '').trim();
+    };
+
+    const extractJsonObjectFromText = (value) => {
+      if (typeof value !== 'string') return null;
+      const start = value.indexOf('{');
+      const end = value.lastIndexOf('}');
+      if (start === -1 || end === -1 || end <= start) return null;
+      const candidate = value.slice(start, end + 1);
+      try {
+        return JSON.parse(candidate);
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const hasNonWhitespaceJsonTokens = (value) => {
+      if (typeof value !== 'string') return false;
+      const compact = value.replace(/\s+/g, '');
+      if (!compact) return false;
+      if (compact === '{}' || compact === '{') return false;
+      return true;
+    };
+
     for (const model of models) {
       for (let attempt = 0; attempt < this.togetherMaxRetries; attempt++) {
         try {
@@ -374,52 +319,77 @@ class AIService {
             model,
             stream: false,
             max_tokens: this.togetherMaxTokens,
+            temperature: 0.2,
+            repetition_penalty: 1.1,
             response_format: { type: 'json_object', schema: this.getSegmentsJsonSchema(!!options.includeBlockFlag, !!options.includeVoiceFlag) }
           });
 
 
-          console.log(chatCompletion?.choices?.[0]);
+          const choice = chatCompletion?.choices?.[0] || {};
+          const finishReason = choice?.finish_reason;
 
+          const rawContent = choice?.message?.content || '';
+          const content = cleanModelContent(rawContent);
 
+          console.log({ provider: 'together', model, attempt: attempt + 1, finish_reason: finishReason, content_len: typeof content === 'string' ? content.length : 0 });
 
-          const content = chatCompletion?.choices?.[0]?.message?.content || '';
+          if (!hasNonWhitespaceJsonTokens(content)) {
+            const isLength = finishReason === 'length';
+            const errType = isLength ? 'incomplete_json_length' : 'empty_or_whitespace_json';
+            lastError = {
+              type: errType,
+              provider: 'together',
+              model,
+              attempt: attempt + 1,
+              finishReason,
+              contentPreview: this.truncateString(rawContent, 200),
+            };
+
+            if (attempt < this.togetherMaxRetries - 1) continue;
+            break;
+          }
+
           if (typeof content === 'string' && content.trim() === '{}') {
             console.warn('⚠️ TogetherAI returned empty structured object');
-            return {
-              segments: [],
-              typing: {},
-              shouldBlock: false,
-              _error: {
-                type: 'empty_structured_object',
-                provider: 'together',
-                model,
-              },
-            };
+            lastError = { type: 'empty_structured_object', provider: 'together', model, attempt: attempt + 1, finishReason };
+            if (attempt < this.togetherMaxRetries - 1) continue;
+            break;
           }
           let parsed;
           try {
             parsed = JSON.parse(content);
           } catch (_) {
-            parsed = null;
+            parsed = extractJsonObjectFromText(content);
           }
           if (parsed && typeof parsed === 'object') {
             const norm = this.normalizeStructuredResponse(parsed);
             console.log(`✅ TogetherAI parsed segments=${norm.segments.length}`)
             if (norm.segments.length > 0) return norm;
             console.warn('⚠️ TogetherAI parsed structured response but segments empty');
-            return {
-              segments: [],
-              typing: norm.typing || {},
-              shouldBlock: !!norm.shouldBlock,
-              _error: {
-                type: 'segments_empty',
-                provider: 'together',
-                model,
-                parsedKeys: Object.keys(parsed || {}),
-                contentPreview: this.truncateString(content, 900),
-              },
+            lastError = {
+              type: 'segments_empty',
+              provider: 'together',
+              model,
+              attempt: attempt + 1,
+              finishReason,
+              parsedKeys: Object.keys(parsed || {}),
+              contentPreview: this.truncateString(content, 900),
             };
+            if (attempt < this.togetherMaxRetries - 1) continue;
+            break;
           }
+
+          lastError = {
+            type: 'json_parse_failed',
+            provider: 'together',
+            model,
+            attempt: attempt + 1,
+            finishReason,
+            contentPreview: this.truncateString(content, 900),
+          };
+
+          if (attempt < this.togetherMaxRetries - 1) continue;
+          break;
         } catch (error) {
           const type = error?.error?.type || error?.response?.data?.error?.type || error?.type;
           const msg = (error?.error?.message || error?.message || '').toLowerCase();

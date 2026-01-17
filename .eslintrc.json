@@ -1,0 +1,25 @@
+{
+  "env": {
+    "node": true,
+    "es2021": true,
+    "jest": true
+  },
+  "extends": ["eslint:recommended"],
+  "parserOptions": {
+    "ecmaVersion": "latest"
+  },
+  "rules": {
+    "no-console": "off",
+    "no-unused-vars": ["warn", { "args": "none", "ignoreRestSiblings": true }],
+    "no-case-declarations": "off",
+    "no-extra-semi": "off",
+    "no-inner-declarations": "off",
+    "no-redeclare": "off",
+    "no-undef": "off",
+    "no-empty": "off",
+    "no-constant-condition": "off",
+    "no-dupe-class-members": "off",
+    "no-dupe-keys": "off",
+    "no-useless-escape": "off"
+  }
+}

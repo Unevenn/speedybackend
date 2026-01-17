@@ -20,6 +20,7 @@ class SocketManager {
         origin: [
           process.env.FRONTEND_URL || "https://speedylive.app",
           "https://speedylive.app",
+          "https://admin.speedylive.app",
           "http://10.0.2.2:3000", // Android emulator
           "http://127.0.0.1:3000"
         ],
@@ -104,6 +105,10 @@ class SocketManager {
         // Emit initial stats to this admin
         this.emitAdminStats(socket.id);
         
+        socket.on('get_admin_stats', () => {
+            this.emitAdminStats(socket.id);
+        });
+
         socket.on('disconnect', () => {
            console.log(`Admin disconnected: ${socket.userId}`);
         });
@@ -454,7 +459,9 @@ class SocketManager {
           await message.save();
 
           // Populate message for response
-          const populatedMessage = await Message.findById(message._id);
+          const populatedMessage = await Message.findById(message._id)
+            .populate('senderId', 'name profileImages email')
+            .populate('receiverId', 'name profileImages email');
 
           // Handle boost messages differently
           let newChatLifetime;
@@ -638,8 +645,10 @@ class SocketManager {
           const receiverSocketId = this.connectedUsers.get(resolvedReceiverId.toString());
           if (receiverSocketId) {
             this.io.to(receiverSocketId).emit('message_created', populatedMessage);
-
           }
+
+          // Emit to admin room for live monitoring
+          this.io.to('admin_room').emit('admin_new_message', populatedMessage);
 
           // Also emit to sender to confirm message was sent successfully
           socket.emit('message_created', populatedMessage);

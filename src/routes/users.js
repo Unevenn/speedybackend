@@ -103,6 +103,11 @@ router.get('/profile', auth, async (req, res) => {
       });
     }
 
+    // Check and reset daily limits if new day
+    if (user.checkAndResetDailyLimits()) {
+      await user.save({ validateBeforeSave: false });
+    }
+
     try {
       const subsData = await RevenueCatService.getCustomerSubscriptions(user._id.toString());
       const purchasesData = await RevenueCatService.getCustomerPurchases(user._id.toString());
@@ -461,17 +466,17 @@ router.get('/nearby', auth, async (req, res) => {
       null;
 
     // Get user's existing matches and interactions
-    const existingMatches = await Match.find({
-      $or: [
-        { senderId: currentUser._id },
-        { receiverId: currentUser._id },
-      ],
-    }).distinct('senderId receiverId');
+    const matchesAsSender = await Match.find({ senderId: currentUser._id }).distinct('receiverId');
+    const matchesAsReceiver = await Match.find({ receiverId: currentUser._id }).distinct('senderId');
+    
+    const existingMatches = [...matchesAsSender, ...matchesAsReceiver];
+
+    const idsToExclude = Array.isArray(excludeIds) ? excludeIds : (excludeIds ? [excludeIds] : []);
 
     const excludeUserIds = [
       currentUser._id,
       ...existingMatches,
-      ...excludeIds.map(id => id.toString()),
+      ...idsToExclude.map(id => id.toString()),
     ];
 
     // Locale preference: first ipInfo.countryLocale, then deviceLocale
@@ -702,6 +707,11 @@ router.get('/discovery', auth, async (req, res) => {
       limit = 10,
       page = 0,
       excludeIds = [],
+      isVerified,
+      recentlyOnline,
+      isPopular,
+      ageMin,
+      ageMax
     } = req.query;
 
     const currentUser = await User.findById(req.user.id);
@@ -713,17 +723,17 @@ router.get('/discovery', auth, async (req, res) => {
     }
 
     // Get user's existing matches and interactions
-    const existingMatches = await Match.find({
-      $or: [
-        { senderId: currentUser._id },
-        { receiverId: currentUser._id },
-      ],
-    }).distinct('senderId receiverId');
+    const matchesAsSender = await Match.find({ senderId: currentUser._id }).distinct('receiverId');
+    const matchesAsReceiver = await Match.find({ receiverId: currentUser._id }).distinct('senderId');
+    
+    const existingMatches = [...matchesAsSender, ...matchesAsReceiver];
+
+    const idsToExclude = Array.isArray(excludeIds) ? excludeIds : (excludeIds ? [excludeIds] : []);
 
     const excludeUserIds = [
       currentUser._id,
       ...existingMatches,
-      ...excludeIds.map(id => id.toString()),
+      ...idsToExclude.map(id => id.toString()),
     ];
 
     // Locale preference: first ipInfo.countryLocale, then deviceLocale
@@ -750,11 +760,46 @@ router.get('/discovery', auth, async (req, res) => {
           }
         : {};
 
+    // Premium Filters
+    const extraFilters = {};
+
+    if (isVerified === 'true') {
+      extraFilters.isVerified = true;
+    }
+
+    if (recentlyOnline === 'true') {
+      const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+      extraFilters.$or = [
+        { isOnline: true },
+        { lastSeen: { $gte: thirtyMinutesAgo } }
+      ];
+    }
+
+    if (isPopular === 'true') {
+      extraFilters['otherConfig.disableAutoReply'] = true;
+    }
+
+    if (ageMin || ageMax) {
+      extraFilters.birthDate = {};
+      const now = new Date();
+      
+      if (ageMin) {
+        const dateForMinAge = new Date(now.getFullYear() - parseInt(ageMin), now.getMonth(), now.getDate());
+        extraFilters.birthDate.$lte = dateForMinAge;
+      }
+      
+      if (ageMax) {
+        const dateForMaxAge = new Date(now.getFullYear() - parseInt(ageMax) - 1, now.getMonth(), now.getDate());
+        extraFilters.birthDate.$gte = dateForMaxAge;
+      }
+    }
+
     const matchCommon = {
       _id: { $nin: excludeUserIds },
       ...(isFemaleUser ? { other: false } : { 'otherConfig.type': 'other' }),
       ...(desiredGender ? { gender: desiredGender } : {}),
       ...profileImagesFilter,
+      ...extraFilters
     };
 
     const projectStage = {
@@ -2198,6 +2243,108 @@ router.get('/verification-stats', auth, async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error while fetching verification statistics',
+    });
+  }
+});
+
+// @route   POST /api/users/spin-fortune-wheel
+// @desc    Spin the fortune wheel and get a reward (once per day)
+// @access  Private
+router.post('/spin-fortune-wheel', auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    // Check if already spun today
+    if (user.lastFortuneWheelSpinDate) {
+      const lastSpin = new Date(user.lastFortuneWheelSpinDate);
+      const today = new Date();
+      
+      // Reset time components to compare just the dates
+      const lastDate = new Date(lastSpin.getFullYear(), lastSpin.getMonth(), lastSpin.getDate());
+      const currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      if (lastDate.getTime() === currentDate.getTime()) {
+        return res.status(400).json({
+          success: false,
+          message: 'You can only spin the fortune wheel once per day.',
+          nextSpinTime: new Date(currentDate.getTime() + 24 * 60 * 60 * 1000),
+        });
+      }
+    }
+
+    // Define rewards (matching frontend visuals)
+    // 2 Pas, 2 Boosts, 4 Diamonds
+    const rewards = [
+      { type: 'diamond', amount: 300, probability: 0.005 }, // 0.5% (Jackpot)
+      { type: 'pass', amount: 0, probability: 0.15 }, // 15%
+      { type: 'boost', amount: 1, probability: 0.20 }, // 20%
+      { type: 'diamond', amount: 50, probability: 0.10 }, // 10%
+      { type: 'pass', amount: 0, probability: 0.15 }, // 15%
+      { type: 'boost', amount: 2, probability: 0.10 }, // 10%
+      { type: 'diamond', amount: 150, probability: 0.025 }, // 2.5%
+      { type: 'diamond', amount: 25, probability: 0.27 }, // 27%
+    ];
+
+    // Normalize probabilities (just in case)
+    const totalProb = rewards.reduce((sum, item) => sum + item.probability, 0);
+    let random = Math.random() * totalProb;
+    
+    let selectedReward = rewards[0];
+    for (const reward of rewards) {
+      if (random < reward.probability) {
+        selectedReward = reward;
+        break;
+      }
+      random -= reward.probability;
+    }
+
+    // Apply reward
+    if (selectedReward.type === 'diamond') {
+      user.credit = (user.credit || 0) + selectedReward.amount;
+      
+      // Log credit transaction
+      try {
+        await CreditLog.create({
+          userId: user._id,
+          action: 'fortune_wheel_reward',
+          amount: selectedReward.amount,
+          balanceBefore: user.credit - selectedReward.amount,
+          balanceAfter: user.credit,
+          context: { source: 'fortune_wheel' }
+        });
+      } catch (err) {
+        console.error('Failed to create credit log for fortune wheel:', err);
+      }
+    } else if (selectedReward.type === 'boost') {
+      user.boosts = (user.boosts || 0) + selectedReward.amount;
+    }
+    // If type is 'pass', do nothing (just consume the spin)
+
+    user.lastFortuneWheelSpinDate = new Date();
+    await user.save();
+
+    res.json({
+      success: true,
+      data: {
+        reward: selectedReward,
+        newCredit: user.credit,
+        newBoosts: user.boosts,
+        lastFortuneWheelSpinDate: user.lastFortuneWheelSpinDate,
+      },
+    });
+
+  } catch (error) {
+    console.error('Fortune wheel spin error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
     });
   }
 });
